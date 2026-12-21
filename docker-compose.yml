@@ -1,0 +1,139 @@
+version: "3.9"
+
+services:
+  # PostgreSQL Database (optional, using SQLite by default)
+  postgres:
+    image: postgres:16-alpine
+    container_name: toonnova_postgres
+    environment:
+      POSTGRES_USER: toonnova
+      POSTGRES_PASSWORD: toonnova_dev_password
+      POSTGRES_DB: toonnova
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U toonnova"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - toonnova
+
+  # Redis for caching and message queue
+  redis:
+    image: redis:7-alpine
+    container_name: toonnova_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - toonnova
+
+  # FastAPI Backend Service
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: toonnova_api
+    environment:
+      - APP_ENV=development
+      - DATABASE_URL=sqlite:///./data/toonnova.db
+      - REDIS_URL=redis://redis:6379/0
+      - LLM_PROVIDER=mock
+      - IMAGE_PROVIDER=mock
+      - VIDEO_PROVIDER=mock
+      - TTS_PROVIDER=mock
+    volumes:
+      - .:/app
+      - api_data:/app/data
+      - api_logs:/app/logs
+      - api_output:/app/output
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - toonnova
+    command: >
+      sh -c "pip install --no-cache-dir -e . &&
+             python -m apps.api.main"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Celery Worker Service
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: toonnova_worker
+    environment:
+      - APP_ENV=development
+      - DATABASE_URL=sqlite:///./data/toonnova.db
+      - REDIS_URL=redis://redis:6379/0
+      - LLM_PROVIDER=mock
+      - IMAGE_PROVIDER=mock
+      - VIDEO_PROVIDER=mock
+      - TTS_PROVIDER=mock
+    volumes:
+      - .:/app
+      - worker_data:/app/data
+      - worker_logs:/app/logs
+      - worker_output:/app/output
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - toonnova
+    command: >
+      sh -c "pip install --no-cache-dir -e . &&
+             celery -A apps.worker.main:app worker --loglevel=info --concurrency=2"
+
+  # Celery Beat Scheduler (Phase 5)
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: toonnova_scheduler
+    environment:
+      - APP_ENV=development
+      - DATABASE_URL=sqlite:///./data/toonnova.db
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - .:/app
+      - scheduler_logs:/app/logs
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - toonnova
+    command: >
+      sh -c "pip install --no-cache-dir -e . &&
+             celery -A apps.worker.main:app beat --loglevel=info"
+
+volumes:
+  postgres_data:
+  redis_data:
+  api_data:
+  api_logs:
+  api_output:
+  worker_data:
+  worker_logs:
+  worker_output:
+  scheduler_logs:
+
+networks:
+  toonnova:
+    driver: bridge

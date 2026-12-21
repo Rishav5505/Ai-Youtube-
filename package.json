@@ -1,0 +1,19 @@
+{
+  "name": "toonnova-ai-studio",
+  "version": "0.1.0",
+  "description": "Automated AI-powered animation production system for YouTube",
+  "private": true,
+  "workspaces": [
+    "apps/dashboard"
+  ],
+  "scripts": {
+    "dev": "cd apps/dashboard && npm run dev",
+    "build": "cd apps/dashboard && npm run build",
+    "start": "cd apps/dashboard && npm start",
+    "lint": "cd apps/dashboard && npm run lint",
+    "type-check": "cd apps/dashboard && npm run type-check"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
