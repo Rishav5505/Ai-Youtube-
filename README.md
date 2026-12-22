@@ -1,3 +1,38 @@
+## Local 3D review and story generation
+
+Open the [studio](http://127.0.0.1:3000) for the new 3D motion study and latest local screenplay. See [local production](LOCAL_PRODUCTION.md) for the measured hardware, offline workflow and rendering limits. Keep the dashboard on loopback.
+
+## Native animated pilot
+
+In Windows PowerShell from this repository, with FFmpeg and FFprobe on PATH, run the following before starting the Next production server.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[production]"
+New-Item -ItemType Directory -Force data/voices
+.\.venv\Scripts\python.exe -m piper.download_voices --download-dir data/voices en_US-ljspeech-medium
+.\.venv\Scripts\python.exe -m packages.pilot
+```
+
+The first two downloads require internet. Rendering is local. Output is in output/lantern-flight. The pilot registration step copies only the MP4, poster and reference sheets into the dashboard public folder. Keep the dashboard on loopback. Files in these generated folders are excluded from Git.
+
+### Audio provenance
+
+The local score and effects come from the oscillator and noise synthesis in packages/pilot_audio.py. There are no stock samples, third-party music tracks or purchased sound packs. Keep the separate score.wav and effects.wav stems with the project. The narration uses [Piper LJSpeech medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD). Its dataset is listed as public domain. Keep distribution of the Piper software separate from distribution of the rendered video.
+
+### Optional adapters
+
+The Ollama client uses a fixed local endpoint and requires a running local service with the named model installed. Remote adapters and YouTube access fail closed, including when credentials exist. The offline tests substitute the transport and never contact the providers. Rate references are [Runway pricing](https://docs.dev.runwayml.com/guides/pricing/) and [Google Cloud speech pricing](https://cloud.google.com/text-to-speech/pricing). Review rates and terms before enabling a service.
+
+## Windows PowerShell quick start
+
+With Docker Desktop running, use the repository root and Python 3.12.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1 -Install -Build
+```
+
+This installs the Python and npm workspaces, starts Compose, runs the checks and launches Next on loopback. Stop an existing Next server before rebuilding. Use http://127.0.0.1:3000 and http://127.0.0.1:8000/docs. Only mock generation is available. The Beat heartbeat runs independently of daily production.
+
 # ToonNova AI Studio
 
 **Automated AI-powered animation production system for YouTube**
@@ -483,3 +518,18 @@ MIT
 **Last Updated**: 2026-12-22  
 **Current Phase**: 1 - Foundation  
 **Next Phase**: 2 - Creative Engine
+
+## Running and checking the mock demo
+
+From Windows PowerShell at the repository root, after verification, run the following.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\demo.ps1
+.\.venv\Scripts\python.exe scripts\smoke.py
+```
+
+The demo queues the moon-lantern job through Redis. Completed jobs return their stored result. The smoke test expects the unapproved demo and verifies the downloaded videos against the recorded hashes. Open the review queue at http://127.0.0.1:3000. Local notifications and render counts are at http://127.0.0.1:8000/api/operations.
+
+For a separate native render, run `.\.venv\Scripts\python.exe -m packages.studio`. The native database and media are in data and output. Run `.\.venv\Scripts\python.exe scripts\backup.py` while native rendering is idle to create a snapshot and verify a temporary restore. Docker uses separate named volumes. Preserve those volumes when stopping the services with `docker compose stop`.
+
+The local stack has unauthenticated endpoints and a development database password. Keep it on loopback. Before external staging, provision isolated secrets and authentication, review dependencies, configure storage backups, run migrations against a fresh database, and repeat the smoke checks with mock-only settings. Do not expose the local Compose stack publicly.
