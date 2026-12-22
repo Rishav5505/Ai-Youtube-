@@ -16,6 +16,9 @@ from apps.api.services.scheduler_service import SchedulerService
 from apps.api.services.notification_service import NotificationService
 from apps.api.services.audit_service import AuditService
 from apps.api.services.analytics_service import AnalyticsService
+from apps.api.services.security_service import SecurityService
+from apps.api.services.deployment_service import DeploymentService
+from apps.api.services.production_service import ProductionService
 
 __all__ = [
     "StoryGenerationService",
@@ -35,4 +38,7 @@ __all__ = [
     "NotificationService",
     "AuditService",
     "AnalyticsService",
+    "SecurityService",
+    "DeploymentService",
+    "ProductionService",
 ]
