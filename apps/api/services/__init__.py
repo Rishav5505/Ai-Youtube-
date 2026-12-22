@@ -8,6 +8,10 @@ from apps.api.services.audio_service import AudioService
 from apps.api.services.video_service import VideoService
 from apps.api.services.subtitle_service import SubtitleService
 from apps.api.services.media_service import MediaGenerationService
+from apps.api.services.budget_service import BudgetService
+from apps.api.services.quality_service import QualityService
+from apps.api.services.approval_service import ApprovalService
+from apps.api.services.youtube_service import YouTubeService
 
 __all__ = [
     "StoryGenerationService",
@@ -19,4 +23,8 @@ __all__ = [
     "VideoService",
     "SubtitleService",
     "MediaGenerationService",
+    "BudgetService",
+    "QualityService",
+    "ApprovalService",
+    "YouTubeService",
 ]

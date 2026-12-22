@@ -1,5 +1,17 @@
 # ToonNova runtime verification
 
+## 2026-12-23 - Phase 3 Media Pipeline Implementation
+
+- ImageService: Scene images, character references, thumbnails (PNG)
+- AudioService: TTS narration, background music, sound effects (WAV)
+- VideoService: Scene clips, video composition, Shorts generation (MP4)
+- SubtitleService: SRT/VTT subtitle generation with timing from scripts
+- MediaGenerationService: Orchestrates full end-to-end pipeline
+- 5 media routers with comprehensive endpoints for all asset types
+- 13 Phase 3 tests + 36 total tests passing (all phases complete)
+- Full pipeline produces: 5-min main video + 2x vertical Shorts + subtitles + thumbnail
+- Mock providers ready for drop-in LLM/image/video/TTS provider replacements
+
 ## 2026-12-23 - Phase 2 Creative Engine Implementation
 
 - Built complete story generation pipeline: StoryGenerationService with mock LLM support
@@ -7,8 +19,7 @@
 - CharacterService managing Finn universe main cast: Finn (fox), Luna (owl), Milo (mouse)
 - StoryboardService generating 15-30 scene plans from approved stories
 - 6 API endpoints for story/character management with Pydantic schemas
-- 9 comprehensive service tests + 14 existing Phase 1 tests passing (23/23)
-- Ready for Phase 3: Media Pipeline (image/video/audio generation)
+- 9 comprehensive service tests passing
 
 ## 2026-12-23 - Local 3D quality study and AI writing
 
