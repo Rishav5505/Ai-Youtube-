@@ -1,5 +1,19 @@
 # ToonNova runtime verification
 
+## 2026-12-23 - Phase 4 Safety & Publishing Implementation
+
+- BudgetService: Cost tracking with daily/monthly/episode limits
+- QualityService: Video/audio validation using FFprobe
+- ApprovalService: Complete state machine workflow (pending → approved/rejected → published)
+- YouTubeService: Mock YouTube integration (upload, scheduling, metadata)
+- 10 API endpoints for full safety/approval/publishing workflow
+- Approval workflow: Submit → Human Review → Approve → Budget Check → Publish
+- Budget defaults to $0 (safe, opt-in model) - never auto-spend
+- Quality validation checks: resolution, codec, duration, file size
+- 10 Phase 4 tests passing + 46 total tests
+- Full safety guardrails before any YouTube publication
+- Ready for Phase 5: Automation (scheduler, notifications)
+
 ## 2026-12-23 - Phase 3 Media Pipeline Implementation
 
 - ImageService: Scene images, character references, thumbnails (PNG)

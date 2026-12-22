@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 
 from apps.api.config import get_settings
 from apps.api.database import init_db
-from apps.api.routers import stories, characters, media, safety
+from apps.api.routers import stories, characters, media, safety, automation
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -63,6 +63,7 @@ app.include_router(stories.router)
 app.include_router(characters.router)
 app.include_router(media.router)
 app.include_router(safety.router)
+app.include_router(automation.router)
 
 # Health check endpoint
 @app.get("/api/health")

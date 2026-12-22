@@ -12,6 +12,10 @@ from apps.api.services.budget_service import BudgetService
 from apps.api.services.quality_service import QualityService
 from apps.api.services.approval_service import ApprovalService
 from apps.api.services.youtube_service import YouTubeService
+from apps.api.services.scheduler_service import SchedulerService
+from apps.api.services.notification_service import NotificationService
+from apps.api.services.audit_service import AuditService
+from apps.api.services.analytics_service import AnalyticsService
 
 __all__ = [
     "StoryGenerationService",
@@ -27,4 +31,8 @@ __all__ = [
     "QualityService",
     "ApprovalService",
     "YouTubeService",
+    "SchedulerService",
+    "NotificationService",
+    "AuditService",
+    "AnalyticsService",
 ]
