@@ -1,3 +1,58 @@
+# ToonNova runtime verification
+
+## 2026-12-23 - Local 3D quality study and AI writing
+
+- Verified portable Ollama 0.40.25 with cloud disabled and Qwen 2.5 1.5B at 986,061,892 bytes. Windows and NVIDIA report Ryzen 7 5800H and RTX 3050 Laptop 4 GiB. The installation ZIPs were removed after verification.
+- Real local research retrieval, script, structured scene planning and duplicate checks ran against the native SQLite library. The first three drafts were flagged for revision. Rainbow Showers took 13.72 seconds on the later run. The raw output is output/grove-study-v4/storyboard.json. The assistant edited the dialogue and staging after generation. The six revised scenes are in revised.json and SQLite. This is a draft for review.
+- Blender 4.5.18 and OptiX rendered a separate three-second Finn performance. The dashboard serves the Full HD video, three-angle character studies and latest script, while retaining the 2D pilot. Chrome reached the end of the 3D video. FFprobe and decoded-frame checks verified 72 distinct 1080p frames at 24 fps. Total Blender frame time was 104.39 seconds. Three editable reference scenes and Finn-acting.blend are in output/moonwood.
+- Pytest passed 44 tests with two Celery deprecation warnings. Type checking, lint, Next production build, pip check, mock smoke tests and backup restore passed. The original Compose automation remains in mock mode.
+- No full-length generation, paid API calls, public hosting, YouTube upload or publication. No large diffusion checkpoints installed. See [local workflow and benchmark limits](LOCAL_PRODUCTION.md).
+
+## 2026-12-23 - Local production pilot
+
+Moon Lantern is pending human review. The native production database and Next dashboard contain the 42-second pilot. The original mock workflow still uses its own Compose volumes.
+
+- Windows RTX 3050 had 3962 MiB free during inspection. NVENC smoke test passed. Streamed OpenCV frames directly into FFmpeg with CPU fallback. Piper runs separately from video encoding.
+- Verified 1050 H.264 frames at 1280 by 720, 25 fps, 42 seconds of AAC audio and embedded English captions. Decoded peak was -1.3 dB. Chrome played the video and showed all eight provider rows. Three character sheets share the production rigs.
+- The script and motion were authored for this pilot. Local neural English speech used Piper LJSpeech. The score and effects were synthesized from scratch. No third-party music library or stock licensing claim.
+- Native Ollama, Runway image and image-to-video, Google Cloud speech, desktop OAuth and private resumable YouTube adapters have offline contract tests. Ollama and its model were unavailable. No hosted generation, OAuth login, upload or actual approval occurred. Network actions remain locked in providers/production.py.
+- Full pytest passed 42 tests with two Celery deprecation warnings. pip check, frontend type check, lint, build, backup restore, HTTP playback and mock smoke checks passed. Webpack emitted cache warnings.
+- Daily production remains a target. No full-length production animation or daily Shorts were generated in this pilot run. Paid spend was zero.
+
+## 2026-12-23 - Windows 11 PowerShell
+
+- Python 3.12.10, Node 26.15.1, Next 14.2.35, FFmpeg 9.1. Installed editable Python project and npm workspace dependencies. pip check clean.
+- PostgreSQL 16 returned SELECT 1, Redis returned PONG in Docker. The application uses SQLite. Alembic upgraded a fresh SQLite database to 2fda0c7fe5d7 and detected no model drift.
+- Native FastAPI answered /api/health and /api/services on temporary port 8011. Celery solo completed a real Redis task and Beat dispatched a heartbeat that reached Redis. Temporary processes stopped after the check.
+- Next production dashboard returned HTTP 200 on port 3000. Type checking, lint and production build passed.
+- Phase 1 pytest run passed 21 tests. Removed two placeholder tests. Mock image, audio and video files were created. Unsafe provider, budget, approval and upload settings were rejected. Mock dispatch rejected nonzero cost and publication before file creation.
+- Fixed package discovery, imports, ORM mappings, missing database initialization, Windows Redis host and the Kombu/redis-py runtime mismatch.
+- All five Compose services came up. FastAPI on 8000 reported its database, Redis and worker online. The queued task returned pong and Beat refreshed a 45-second Redis heartbeat. Confirmed the same dashboard status in Chrome.
+- A separate master prompt was unavailable. The implementation below follows IMPLEMENTATION_PLAN.md.
+
+## Final verification after mock implementation
+
+- scripts/verify.ps1 rebuilt Compose and passed. The complete suite passed 35 tests with two Celery datetime deprecation warnings. Frontend type checking and ESLint passed. A separate Next.js production build passed and served HTTP 200. Webpack warned about cache snapshots during the build.
+- scripts/demo.ps1 passed after container recreation. Downloaded media matched all three recorded hashes, 50 concurrent-batch reads finished in 0.27 seconds, and the completed render count stayed at one. Both notification previews remained unsent. No approval was recorded.
+- Windows Application Control blocked Black's compiled extension. Ruff formatted the changed Python workflow instead. SQLite backup recovery was verified after explicitly closing database handles.
+
+## Local mock workflow
+
+| Phase | Runtime evidence | Remaining work |
+|---|---|---|
+| 2 | Ten candidate titles and premises, three character records, dialogue and 15 persisted scenes for The Little Fox and the Lost Moon Lantern | Offline templates and title similarity only. No external research or semantic originality service. |
+| 3 | Native and Celery renders produced an FFprobe-checked 300-second 960x540 MP4 plus two 60-second 540x960 Shorts, thumbnails, reference cards, SRT and VTT. | Mock storyboard cards, silent voice track and synthesized tones. No paid animation or narration. |
+| 4 | Zero-cost dispatch guard, review checks, media hash verification, simulated failure/retry and duplicate prevention tested on isolated data. Actual demo remains REVIEW_PENDING. | No upload transport, OAuth, publication, spending authorization or actual approval. |
+| 5 | Beat heartbeat, Redis render lock, next-day selection test, local events and unsent email/Telegram previews. | Recurrence disabled. No external delivery or YouTube Analytics data. |
+| 6 | Tested a native backup restore, served artifacts and read 50 API responses with 8 concurrent clients. | Local verification only. No external staging target, production authentication or production security sign-off. |
+
+The native output and Compose volumes are separate. The dashboard shows the Compose copy. Both runs cost $0. The plan estimates $10 to $15 for economy generation, which has not been authorized or independently priced.
+
+
+The following original planning notes are historical and superseded by the runtime results above.
+
+---
+
 # ToonNova AI Studio - Progress Tracking
 
 **Last Updated**: 2026-12-22  

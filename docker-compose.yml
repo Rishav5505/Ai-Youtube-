@@ -1,4 +1,3 @@
-version: "3.9"
 
 services:
   # PostgreSQL Database (optional, using SQLite by default)
@@ -12,7 +11,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U toonnova"]
       interval: 10s
@@ -26,7 +25,7 @@ services:
     image: redis:7-alpine
     container_name: toonnova_redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -52,20 +51,22 @@ services:
       - VIDEO_PROVIDER=mock
       - TTS_PROVIDER=mock
     volumes:
-      - .:/app
+      - ./apps/worker:/app/apps/worker:ro
+      - ./apps/api:/app/apps/api:ro
+      - ./providers:/app/providers:ro
+      - ./packages:/app/packages:ro
       - api_data:/app/data
       - api_logs:/app/logs
       - api_output:/app/output
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       redis:
         condition: service_healthy
     networks:
       - toonnova
     command: >
-      sh -c "pip install --no-cache-dir -e . &&
-             python -m apps.api.main"
+      uvicorn apps.api.main:app --host 0.0.0.0
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
@@ -88,18 +89,20 @@ services:
       - VIDEO_PROVIDER=mock
       - TTS_PROVIDER=mock
     volumes:
-      - .:/app
-      - worker_data:/app/data
+      - ./apps/worker:/app/apps/worker:ro
+      - ./apps/api:/app/apps/api:ro
+      - ./providers:/app/providers:ro
+      - ./packages:/app/packages:ro
+      - api_data:/app/data
       - worker_logs:/app/logs
-      - worker_output:/app/output
+      - api_output:/app/output
     depends_on:
       redis:
         condition: service_healthy
     networks:
       - toonnova
     command: >
-      sh -c "pip install --no-cache-dir -e . &&
-             celery -A apps.worker.main:app worker --loglevel=info --concurrency=2"
+      celery -A apps.worker.main:app worker --loglevel=info --concurrency=2
 
   # Celery Beat Scheduler (Phase 5)
   scheduler:
@@ -112,7 +115,7 @@ services:
       - DATABASE_URL=sqlite:///./data/toonnova.db
       - REDIS_URL=redis://redis:6379/0
     volumes:
-      - .:/app
+      - ./apps/worker:/app/apps/worker:ro
       - scheduler_logs:/app/logs
     depends_on:
       redis:
@@ -120,8 +123,7 @@ services:
     networks:
       - toonnova
     command: >
-      sh -c "pip install --no-cache-dir -e . &&
-             celery -A apps.worker.main:app beat --loglevel=info"
+      celery -A apps.worker.main:app beat --loglevel=info
 
 volumes:
   postgres_data:

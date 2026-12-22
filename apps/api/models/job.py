@@ -1,11 +1,11 @@
 """Job tracking models for generation and provider requests."""
 
-from datetime import datetime
+from apps.api.database import utc_now
 
 from sqlalchemy import Column, DateTime, Integer, String, ForeignKey, Float, JSON, Text
 from sqlalchemy.orm import relationship
 
-from database import Base
+from apps.api.database import Base
 
 
 class GenerationJob(Base):
@@ -30,8 +30,8 @@ class GenerationJob(Base):
     max_attempts = Column(Integer, default=3)
     started_at = Column(DateTime)
     completed_at = Column(DateTime)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     # Relationships
     episode = relationship("Episode", back_populates="generation_jobs")
@@ -70,8 +70,8 @@ class ProviderRequest(Base):
     error_message = Column(Text)
     submitted_at = Column(DateTime)
     completed_at = Column(DateTime)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     # Relationships
     generation_job = relationship("GenerationJob", back_populates="provider_requests")

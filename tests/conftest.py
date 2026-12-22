@@ -12,6 +12,7 @@ from sqlalchemy.orm import sessionmaker
 
 # Add parent directory to path
 import sys
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from apps.api.database import Base
@@ -30,7 +31,8 @@ def temp_db():
 
     SessionLocal = sessionmaker(bind=engine)
 
-    yield SessionLocal()
+    with SessionLocal() as session:
+        yield session
 
     # Cleanup
     engine.dispose()
@@ -41,7 +43,8 @@ def temp_db():
 def mock_settings(monkeypatch):
     """Provide mock settings for tests."""
     test_settings = {
-        "APP_ENV": "test",
+        "APP_ENV": "development",
+        "TEST_MODE": "true",
         "LLM_PROVIDER": "mock",
         "IMAGE_PROVIDER": "mock",
         "VIDEO_PROVIDER": "mock",

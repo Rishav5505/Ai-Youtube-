@@ -4,6 +4,8 @@ Loads from environment variables using pydantic-settings.
 """
 
 from typing import Literal
+from pydantic import Field
+from pydantic import model_validator as _validate
 
 from pydantic_settings import BaseSettings
 
@@ -43,6 +45,7 @@ class Settings(BaseSettings):
 
     # TTS Providers
     tts_provider: Literal["elevenlabs", "openai", "google", "mock"] = "mock"
+    tts_character_voice_ids: dict[str, str] = {}
     tts_narrator_voice_id: str = "default"
     elevenlabs_api_key: str = ""
 
@@ -86,7 +89,7 @@ class Settings(BaseSettings):
 
     # Scheduler
     scheduler_enabled: bool = False
-    daily_production_start_time: str = "06:00"
+    daily_production_start_time: str = Field(default="06:00", pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
     long_video_publish_time: str = "22:30"
     short_1_publish_time: str = "18:30"
     short_2_publish_time: str = "03:30"
@@ -119,10 +122,39 @@ class Settings(BaseSettings):
     test_mode: bool = False
     fixtures_path: str = "./tests/fixtures"
 
-    class Config:
-        env_file = ".env.local"
-        env_file_encoding = "utf-8"
-        case_sensitive = False
+    @_validate(mode="after")
+    def enforce_mock_only(self):
+        if (
+            any(
+                provider != "mock"
+                for provider in (
+                    self.llm_provider,
+                    self.image_provider,
+                    self.video_provider,
+                    self.tts_provider,
+                )
+            )
+            or self.storage_type != "local"
+        ):
+            raise ValueError("Only local mock providers are authorized")
+        if any(
+            limit != 0
+            for limit in (
+                self.max_episode_cost_usd,
+                self.max_daily_cost_usd,
+                self.max_monthly_cost_usd,
+            )
+        ):
+            raise ValueError("Spending authorization is zero")
+        if (
+            self.publishing_enabled
+            or self.private_upload_enabled
+            or not (self.require_human_approval and self.dry_run)
+        ):
+            raise ValueError("Publishing and uploads are disabled")
+        return self
+
+    model_config = dict(env_file=".env.local", env_file_encoding="utf-8", case_sensitive=False)
 
     @property
     def is_production(self) -> bool:

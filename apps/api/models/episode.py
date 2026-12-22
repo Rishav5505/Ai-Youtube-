@@ -1,11 +1,11 @@
 """Episode, Character, and Scene models."""
 
-from datetime import datetime
+from apps.api.database import utc_now
 
 from sqlalchemy import Column, DateTime, Integer, String, ForeignKey, Boolean, Text, JSON, Float
 from sqlalchemy.orm import relationship
 
-from database import Base
+from apps.api.database import Base
 
 
 class Character(Base):
@@ -22,8 +22,8 @@ class Character(Base):
     voice_identifier = Column(String(255))
     reference_image_url = Column(String(500))
     visual_constraints = Column(JSON)  # Negative constraints, allowed variations
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     # Relationships
     scenes = relationship("Scene", back_populates="characters", secondary="scene_characters")
@@ -57,7 +57,7 @@ class Episode(Base):
     video_file_path = Column(String(500))
     video_file_size = Column(Integer)
     thumbnail_file_path = Column(String(500))
-    metadata = Column(JSON)  # Custom metadata
+    metadata_json = Column("metadata", JSON)  # Custom metadata
 
     # YouTube
     youtube_video_id = Column(String(255), unique=True, nullable=True)
@@ -70,8 +70,8 @@ class Episode(Base):
     is_ai_generated = Column(Boolean, default=True)
     made_for_kids = Column(Boolean, default=False)
 
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     # Relationships
     channel = relationship("Channel", back_populates="episodes")
@@ -114,6 +114,7 @@ class Scene(Base):
     generated_at = Column(DateTime)
 
     # Relationships
+    characters = relationship("Character", secondary="scene_characters", back_populates="scenes")
     episode = relationship("Episode", back_populates="scenes")
     generation_jobs = relationship(
         "GenerationJob", back_populates="scene", cascade="all, delete-orphan"
@@ -137,7 +138,7 @@ class Subtitle(Base):
     subtitle_format = Column(String(10), default="srt")  # srt, vtt
     file_path = Column(String(500))
     content = Column(Text)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
 
     def __repr__(self):
         return (

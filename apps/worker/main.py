@@ -5,9 +5,12 @@ Processes background tasks for generation, processing, and publishing.
 
 import logging
 
+from apps.api.config import get_settings
+
 from celery import Celery
 from celery.schedules import crontab
 
+settings = get_settings()
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -15,8 +18,8 @@ logger = logging.getLogger(__name__)
 # Create Celery app
 app = Celery(
     "toonnova_worker",
-    broker="redis://localhost:6379/0",
-    backend="redis://localhost:6379/0",
+    broker=settings.redis_url,
+    backend=settings.redis_url,
 )
 
 # Celery configuration
@@ -35,39 +38,75 @@ app.conf.update(
 )
 
 # Beat schedule for daily tasks
-app.conf.beat_schedule = {
-    "daily-production": {
-        "task": "tasks.daily_production",
-        "schedule": crontab(hour=6, minute=0),  # 6:00 AM IST
-    },
+app.conf.beat_schedule = (
+    {
+        "daily-production": {
+            "task": "tasks.daily_production",
+            "schedule": crontab(
+                hour=int(settings.daily_production_start_time[:2]),
+                minute=int(settings.daily_production_start_time[3:]),
+            ),  # 6:00 AM IST
+        },
+    }
+    if settings.scheduler_enabled and settings.recurring_production_enabled
+    else {}
+)
+
+
+@app.task(name="tasks.probe")
+def probe():
+    return "pong"
+
+
+@app.task(name="tasks.daily_production")
+def daily_production():
+    if not (settings.scheduler_enabled and settings.recurring_production_enabled):
+        return {"status": "disabled"}
+    from datetime import timedelta
+
+    tomorrow = app.now().date() + timedelta(days=1)
+    return render_video("daily-" + tomorrow.isoformat())
+
+
+@app.task(name="tasks.generate_story")
+def generate_story(key):
+    from apps.api.database import SessionLocal, init_db
+    from packages.story import plan
+
+    init_db()
+    with SessionLocal() as db:
+        episode = plan(db, key)
+        db.commit()
+        return episode.title
+
+
+@app.task(name="tasks.render_video")
+def render_video(key):
+    from redis import Redis
+    from apps.api.database import init_db
+    from packages.studio import produce
+
+    with Redis.from_url(settings.redis_url) as client:
+        lock = client.lock("toonnova:render", timeout=1900)
+        if not lock.acquire(blocking=False):
+            return {"status": "busy"}
+        try:
+            init_db()
+            return produce(key)
+        finally:
+            lock.release()
+
+
+# A harmless scheduled task verifies Beat, Redis, and worker delivery together.
+@app.task(name="tasks.heartbeat")
+def heartbeat():
+    from redis import Redis
+
+    with Redis.from_url(settings.redis_url) as client:
+        client.set("toonnova:beat:alive", "1", ex=45)
+
+
+app.conf.beat_schedule["service-heartbeat"] = {
+    "task": "tasks.heartbeat",
+    "schedule": 15.0,
 }
-
-
-# Example tasks
-@app.task(name="tasks.daily_production", bind=True)
-def daily_production(self):
-    """Generate daily content (long-form video and 2 Shorts)."""
-    logger.info("🎬 Starting daily production task...")
-    # Task implementation will be added in Phase 5
-    return {"status": "started"}
-
-
-@app.task(name="tasks.generate_story", bind=True)
-def generate_story(self, channel_id: int):
-    """Generate original story."""
-    logger.info(f"📖 Generating story for channel {channel_id}...")
-    # Task implementation will be added in Phase 2
-    return {"status": "started"}
-
-
-@app.task(name="tasks.render_video", bind=True)
-def render_video(self, episode_id: int):
-    """Render video from storyboard."""
-    logger.info(f"🎥 Rendering video for episode {episode_id}...")
-    # Task implementation will be added in Phase 3
-    return {"status": "started"}
-
-
-if __name__ == "__main__":
-    logger.info("🚀 Starting ToonNova Celery Worker...")
-    app.worker_main()

@@ -9,8 +9,9 @@ from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from config import get_settings
-from database import init_db
+from apps.api.config import get_settings
+from apps.api.database import init_db
+from apps.api.routers import stories, characters
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -49,7 +50,7 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:8000"]
+    allow_origins=["http://127.0.0.1:3000", "http://localhost:3000", "http://localhost:8000"]
     if settings.is_development
     else ["https://toonnova.com"],
     allow_credentials=True,
@@ -57,8 +58,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Register routers
+app.include_router(stories.router)
+app.include_router(characters.router)
 
 # Health check endpoint
+@app.get("/api/health")
 @app.get("/health", tags=["System"])
 async def health_check():
     """System health check endpoint."""
@@ -68,6 +73,86 @@ async def health_check():
         "environment": settings.app_env,
         "version": "0.1.0",
     }
+
+
+@app.get("/api/services")
+def services():
+    from redis import Redis
+    from apps.api.database import engine
+    from apps.worker.main import app as celery
+
+    result = dict(api=True, database=False, redis=False, worker=False)
+    try:
+        with engine.connect() as connection:
+            result["database"] = connection.exec_driver_sql("SELECT 1").scalar() == 1
+    except Exception:
+        logger.exception("Database probe failed")
+    try:
+        with Redis.from_url(
+            settings.redis_url, socket_connect_timeout=1, socket_timeout=1
+        ) as redis:
+            result["redis"] = redis.ping()
+        result["worker"] = bool(celery.control.inspect(timeout=1).ping())
+    except Exception:
+        logger.exception("Queue probe failed")
+    return result
+
+
+@app.get("/api/operations")
+def operations():
+    from apps.api.database import SessionLocal
+    from packages.operations import summary
+
+    with SessionLocal() as db:
+        return summary(db)
+
+
+@app.get("/api/episodes")
+def episodes():
+    from apps.api.database import SessionLocal
+    from apps.api.models import Episode
+
+    with SessionLocal() as db:
+        return [
+            dict(
+                id=e.episode_id,
+                title=e.title,
+                status=e.status,
+                cost=e.actual_cost_usd,
+                seconds=e.target_runtime_seconds,
+            )
+            for e in db.query(Episode).order_by(Episode.id.desc()).limit(50)
+        ]
+
+
+@app.get("/api/episodes/{key}/{asset}")
+def preview(key: str, asset: str):
+    from pathlib import Path
+    from fastapi.responses import FileResponse
+    from apps.api.database import SessionLocal
+    from apps.api.models import Episode
+
+    if asset not in {
+        "preview.mp4",
+        "short-1.mp4",
+        "short-2.mp4",
+        "quality.json",
+        "story.json",
+        "captions.vtt",
+        "captions.srt",
+        "cover-0.png",
+    }:
+        raise HTTPException(404)
+    with SessionLocal() as db:
+        episode = db.query(Episode).filter_by(episode_id=key).first()
+        if not episode or not episode.video_file_path:
+            raise HTTPException(404)
+        path = Path(episode.video_file_path).parent / asset
+        if not path.is_file() or not path.resolve().is_relative_to(
+            Path(settings.storage_local_path).resolve()
+        ):
+            raise HTTPException(404)
+        return FileResponse(path)
 
 
 # Root endpoint
@@ -106,7 +191,7 @@ if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run(
-        "main:app",
+        "apps.api.main:app",
         host="0.0.0.0",
         port=8000,
         reload=settings.is_development,

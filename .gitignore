@@ -114,3 +114,8 @@ desktop.ini
 test_output/
 debug/
 cache/
+
+*.tsbuildinfo
+
+config/*secret*.json
+config/*token*.json

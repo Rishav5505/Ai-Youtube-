@@ -1,11 +1,11 @@
 """User and Channel models."""
 
-from datetime import datetime
+from apps.api.database import utc_now
 
 from sqlalchemy import Column, DateTime, Integer, String, ForeignKey, Boolean, JSON
 from sqlalchemy.orm import relationship
 
-from database import Base
+from apps.api.database import Base
 
 
 class User(Base):
@@ -16,8 +16,8 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String(255), unique=True, nullable=False, index=True)
     name = Column(String(255), nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     # Relationships
     channels = relationship("Channel", back_populates="user", cascade="all, delete-orphan")
@@ -42,9 +42,9 @@ class Channel(Base):
     oauth_token = Column(String(500))  # Stored securely in production
     oauth_refresh_token = Column(String(500))
     oauth_expires_at = Column(DateTime)
-    metadata = Column(JSON)  # Store custom channel metadata
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    metadata_json = Column("metadata", JSON)  # Store custom channel metadata
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     # Relationships
     user = relationship("User", back_populates="channels")

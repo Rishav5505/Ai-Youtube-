@@ -1,11 +1,11 @@
 """Media asset and quality tracking models."""
 
-from datetime import datetime
+from apps.api.database import utc_now
 
 from sqlalchemy import Column, DateTime, Integer, String, ForeignKey, Float, JSON, Text, Boolean
 from sqlalchemy.orm import relationship
 
-from database import Base
+from apps.api.database import Base
 
 
 class Media(Base):
@@ -28,8 +28,8 @@ class Media(Base):
     bitrate_kbps = Column(Float)
     checksum = Column(String(255), unique=True)  # SHA256 for deduplication
     source = Column(String(100))  # provider name or "local"
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
 
     # Relationships
     episode = relationship("Episode")
@@ -59,7 +59,7 @@ class MediaLicense(Base):
     license_url = Column(String(500))
     license_document_path = Column(String(500))
     notes = Column(Text)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
 
     # Relationships
     media = relationship("Media", back_populates="licenses")
@@ -85,7 +85,7 @@ class Quality(Base):
     passed = Column(Boolean, default=False)
     findings = Column(JSON)  # List of findings with severity
     recommendations = Column(JSON)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
 
     def __repr__(self):
         return (

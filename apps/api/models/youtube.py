@@ -1,11 +1,11 @@
 """YouTube-specific models."""
 
-from datetime import datetime
+from apps.api.database import utc_now
 
 from sqlalchemy import Column, DateTime, Integer, String, ForeignKey, Boolean, Text, JSON
 from sqlalchemy.orm import relationship
 
-from database import Base
+from apps.api.database import Base
 
 
 class YouTubeUpload(Base):
@@ -35,9 +35,9 @@ class YouTubeUpload(Base):
     upload_session_id = Column(String(255))
     error_code = Column(String(100))
     error_message = Column(Text)
-    metadata = Column(JSON)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    metadata_json = Column("metadata", JSON)
+    created_at = Column(DateTime, default=utc_now, nullable=False)
+    updated_at = Column(DateTime, default=utc_now, onupdate=utc_now)
     uploaded_at = Column(DateTime)
     published_at = Column(DateTime)
 
